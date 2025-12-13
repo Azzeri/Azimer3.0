@@ -1,5 +1,7 @@
 <?php
 
+use App\Shared\Infrastructure\Laravel\Provider\AppServiceProvider;
+
 return [
-    App\Providers\AppServiceProvider::class,
+    AppServiceProvider::class,
 ];
