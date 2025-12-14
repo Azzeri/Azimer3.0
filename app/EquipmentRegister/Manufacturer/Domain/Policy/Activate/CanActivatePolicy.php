@@ -1,10 +1,10 @@
 <?php
 namespace App\EquipmentRegister\Manufacturer\Domain\Policy\Activate;
 
-use App\EquipmentRegister\Manufacturer\Application\Command\RegisterManufacturer;
-use App\EquipmentRegister\Manufacturer\Application\Command\RenameManufacturer;
 use App\EquipmentRegister\Manufacturer\Domain\Specification\CanManageManufacturers;
+use App\Shared\Domain\Exception\AuthorizationException;
 use Ecotone\Messaging\Attribute\Interceptor\Before;
+use Ecotone\Messaging\Attribute\Parameter\Header;
 
 /**
  * Policy checking if manufacturer can be activated
@@ -18,12 +18,17 @@ class CanActivatePolicy
     {
     }
 
+    /**
+     * Check policy
+     * @param string $executorId
+     * @throws AuthorizationException
+     * @return void
+     */
     #[Before(pointcut: CanActivate::class)]
-    public function isSatisfiedBy(
-        // #[Header] executorID - jakos tak @todo
-    ): void {
-        if (!$this->canManageManufacturers->isSatisfiedBy(1)) {
-            throw new \Exception("Unauthorized"); // @TODO - custom exception
+    public function isSatisfiedBy(#[Header("executorId")] string $executorId): void
+    {
+        if (!$this->canManageManufacturers->isSatisfiedBy((int) $executorId)) {
+            throw new AuthorizationException("User not authorized to activate manufacturers.");
         }
     }
 }
