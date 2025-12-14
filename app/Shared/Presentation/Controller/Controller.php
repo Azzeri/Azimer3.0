@@ -2,7 +2,9 @@
 
 namespace App\Shared\Presentation\Controller;
 
-abstract class Controller
+/**
+ * Common behaviour for presentation layer controllers
+ */
+abstract readonly class Controller
 {
-    //
 }

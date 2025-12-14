@@ -1,0 +1,19 @@
+<?php
+namespace App\EquipmentRegister\Manufacturer\Domain\Specification;
+
+/**
+ * Specification checking if user can manage manufacturers
+ */
+class CanManageManufacturers
+{
+    /**
+     * Check specification
+     * 
+     * @param int $userId @todo - value object
+     * @return bool
+     */
+    public function isSatisfiedBy(int $userId): bool
+    {
+        return true;
+    }
+}
