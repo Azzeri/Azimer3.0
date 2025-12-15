@@ -7,17 +7,16 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
-use Throwable;
 
 /**
  * Return exception as a HTTP response
  *
- * @param Throwable $e
+ * @param \Throwable $e
  * @param int $status
  * @param bool $overrideOnProduction
  * @return Illuminate\Http\JsonResponse
  */
-function apiError(Throwable $e, int $status, bool $overrideOnProduction = false): JsonResponse
+function apiError(\Throwable $e, int $status, bool $overrideOnProduction = false): JsonResponse
 {
     return response()->json([
         'error' => app()->isProduction() && $overrideOnProduction
@@ -46,7 +45,7 @@ return Application::configure(basePath: dirname(__DIR__))
             apiError($e, Response::HTTP_UNPROCESSABLE_ENTITY)
         );
         $exceptions->render(
-            fn(Throwable $e) =>
+            fn(\Throwable $e) =>
             apiError($e, Response::HTTP_INTERNAL_SERVER_ERROR)
         );
     })->create();

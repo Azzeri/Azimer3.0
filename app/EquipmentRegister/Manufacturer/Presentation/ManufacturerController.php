@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
 /**
  * Controller for manufacturers business actions
  */
-final class ManufacturerController extends Controller
+final readonly class ManufacturerController extends Controller
 {
     /**
      * List all manufcturers
