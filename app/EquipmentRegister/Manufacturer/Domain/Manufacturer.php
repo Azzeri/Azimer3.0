@@ -11,17 +11,23 @@ use App\EquipmentRegister\Manufacturer\Domain\Policy\Rename\CanRename;
 use App\EquipmentRegister\Manufacturer\Domain\ValueObject\ManufacturerId;
 use App\EquipmentRegister\Manufacturer\Domain\ValueObject\ManufacturerStatus;
 use App\Shared\Domain\Aggregate\AggregateRootWithId;
+use Database\Factories\ManufacturerFactory;
 use Ecotone\Modelling\Attribute\Aggregate;
 use Ecotone\Modelling\Attribute\CommandHandler;
 use Ecotone\Modelling\Attribute\IdentifierMethod;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
  * Aggregate encapsulating business logic of an equipment manufacturer
  */
+#[UseFactory(ManufacturerFactory::class)]
 #[Aggregate]
 final class Manufacturer extends Model implements AggregateRootWithId
 {
+    use HasFactory;
+
     protected $keyType = 'string';
     public $incrementing = false;
 

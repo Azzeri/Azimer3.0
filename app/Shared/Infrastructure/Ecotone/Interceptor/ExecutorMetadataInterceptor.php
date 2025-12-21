@@ -16,6 +16,6 @@ final class ExecutorMetadataInterceptor
     #[Before(pointcut: "App\\*", changeHeaders: true)]
     public function add(): array
     {
-        return ["executorId" => auth()->id()];
+        return ["executorId" => auth()?->id()];
     }
 }

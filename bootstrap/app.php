@@ -2,11 +2,14 @@
 
 use App\Shared\Domain\Exception\AuthorizationException;
 use App\Shared\Domain\Exception\InvalidDataException;
+use App\Shared\Infrastructure\Laravel\Exception\ApiErrorHelper;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
+use Ecotone\Modelling\AggregateNotFoundException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Return exception as a HTTP response
@@ -16,14 +19,6 @@ use Symfony\Component\HttpFoundation\Response;
  * @param bool $overrideOnProduction
  * @return Illuminate\Http\JsonResponse
  */
-function apiError(\Throwable $e, int $status, bool $overrideOnProduction = false): JsonResponse
-{
-    return response()->json([
-        'error' => app()->isProduction() && $overrideOnProduction
-            ? 'Internal Server Error'
-            : $e->getMessage(),
-    ], $status);
-}
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -31,21 +26,35 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__ . '/../routes/api.php',
         commands: __DIR__ . '/../routes/console.php',
         health: '/up',
+        using: function () {
+            Route::middleware('auth:sanctum')
+                ->prefix('api/manufacturers')
+                ->name('manufacturers.')
+                ->group(base_path('routes/Api/EquipmentRegister/Manufacturer/routes.php'));
+        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         //
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(
+            fn(AuthenticationException $e) =>
+            ApiErrorHelper::apiError($e, Response::HTTP_UNAUTHORIZED, "Unauthenticated.")
+        );
+        $exceptions->render(
+            fn(AggregateNotFoundException $e) =>
+            ApiErrorHelper::apiError($e, Response::HTTP_NOT_FOUND, "Resource not found.")
+        );
+        $exceptions->render(
+            fn(NotFoundHttpException $e) =>
+            ApiErrorHelper::apiError($e, Response::HTTP_NOT_FOUND, "HTTP resource not found.")
+        );
+        $exceptions->render(
             fn(AuthorizationException $e) =>
-            apiError($e, Response::HTTP_FORBIDDEN)
+            ApiErrorHelper::apiError($e, Response::HTTP_FORBIDDEN)
         );
         $exceptions->render(
             fn(InvalidDataException $e) =>
-            apiError($e, Response::HTTP_UNPROCESSABLE_ENTITY)
-        );
-        $exceptions->render(
-            fn(\Throwable $e) =>
-            apiError($e, Response::HTTP_INTERNAL_SERVER_ERROR)
+            ApiErrorHelper::apiError($e, Response::HTTP_UNPROCESSABLE_ENTITY)
         );
     })->create();

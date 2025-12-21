@@ -1,0 +1,82 @@
+<?php
+namespace Tests\Feature\EquipmentRegister\Manufacturer\Presentation;
+
+use App\EquipmentRegister\Manufacturer\Domain\Manufacturer;
+use App\EquipmentRegister\Manufacturer\Domain\ValueObject\ManufacturerStatus;
+use App\Models\User;
+
+it(
+    'returns 403 response when user is unauthorized',
+    function () {
+        // Arrange && Act && Assert
+        $this->markTestSkipped('To be implemented later...');
+    }
+);
+
+it(
+    'returns 401 response when user is unauthenticated',
+    function () {
+        // Arrange && Act
+        $response = $this->patchJson('/api/manufacturers/' . fake()->uuid() . '/activate', data: []);
+
+        // Assert
+        $response->assertUnauthorized()
+            ->assertExactJson($this::standardUnauthenticatedResponseJson());
+    }
+);
+
+it(
+    'returns 404 status when the requested manufacturer ID is invalid',
+    function () {
+        // Arrange
+        $user = User::factory()->create();
+
+        // Act
+        $response = $this->patchJson('/api/manufacturers/99/activate', data: []);
+
+
+        // Assert
+        $response->assertNotFound()
+            ->assertExactJson($this::standardHttpNotFoundResponseJson());
+    }
+);
+
+it(
+    'returns 404 status when the requested manufacturer was not found',
+    function () {
+        // Arrange
+        $user = User::factory()->create();
+
+        // Act
+        $response = $this->actingAs($user)
+            ->patchJson('/api/manufacturers/' . fake()->uuid() . '/activate');
+
+        // Assert
+        $response->assertNotFound()
+            ->assertExactJson($this::standardResourceNotFoundResponseJson());
+    }
+);
+
+it(
+    'activates an existing manufacturer when user is authorized',
+    function () {
+        // Arrange
+        $user = User::factory()->create();
+
+        $manufacturer = Manufacturer::factory()->inactive()->create();
+
+        // Act
+        $response = $this->actingAs($user)
+            ->patchJson('/api/manufacturers/' . $manufacturer->id . '/activate');
+
+        // Assert
+        $response->assertOk()
+            ->assertExactJson($this::standardOkResponseJson());
+
+        $this->assertDatabaseHas('manufacturers', [
+            'id' => $manufacturer->id,
+            'name' => $manufacturer->name,
+            'status' => ManufacturerStatus::ACTIVE->value,
+        ]);
+    }
+);

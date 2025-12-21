@@ -14,13 +14,13 @@ use Ecotone\Modelling\Attribute\Identifier;
  */
 interface ManufacturerApi
 {
-    #[BusinessMethod(ManufacturerUseCase::LIST ->value)]
     /**
      * Get list of all manufacturers
      *
      * @param GetManufacturersList $query
      * @return list<ManufacturerQueryModel>
      */
+    #[BusinessMethod(ManufacturerUseCase::LIST ->value)]
     public function list(GetManufacturersList $query): array;
 
     /**
