@@ -8,4 +8,12 @@ enum ManufacturerStatus: string
 {
     case ACTIVE = 'Active';
     case INACTIVE = 'Inactive';
+
+    /**
+     * @return bool
+     */
+    public function isActive(): bool
+    {
+        return $this === self::ACTIVE;
+    }
 }

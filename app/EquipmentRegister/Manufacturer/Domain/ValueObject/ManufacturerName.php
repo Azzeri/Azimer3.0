@@ -5,7 +5,7 @@ use App\Shared\Domain\ValueObject\BoundedStringValueObject;
 use App\Shared\Domain\ValueObject\ValueObjectLength;
 
 /**
- * Name of an equiment manufacturer
+ * Name of an equipment manufacturer
  */
 final readonly class ManufacturerName extends BoundedStringValueObject
 {

@@ -44,7 +44,7 @@ interface ManufacturerApi
      * @return void
      */
     #[BusinessMethod(ManufacturerUseCase::DEACTIVATE->value)]
-    public function deactivate(#[Identifier()] ManufacturerId $id): void;
+    public function deactivate(#[Identifier] ManufacturerId $id): void;
 
     /**
      * Activate the requested manufacturer

@@ -58,7 +58,29 @@ it(
 );
 
 it(
-    'deactivates an existing manufacturer when user is authorized',
+
+    'returns 422 status when the requested manufacturer is already inactive',
+    function () {
+        // Arrange
+        $user = User::factory()->create();
+        $manufacturer = Manufacturer::factory()->inactive()->create();
+
+        // Act
+        $response = $this->actingAs($user)
+            ->patchJson('/api/manufacturers/' . $manufacturer->id . '/deactivate');
+
+        // Assert
+        $response->assertUnprocessable()
+            ->assertExactJson(
+                $this::standardApiExceptionResponseJson(
+                    "Manufacturer is already inactive."
+                )
+            );
+    }
+);
+
+it(
+    'deactivates an existing active manufacturer when user is authorized',
     function () {
         // Arrange
         $user = User::factory()->create();

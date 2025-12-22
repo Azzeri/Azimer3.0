@@ -4,14 +4,15 @@ namespace App\EquipmentRegister\Manufacturer\Domain;
 use App\EquipmentRegister\Manufacturer\Application\Api\ManufacturerUseCase;
 use App\EquipmentRegister\Manufacturer\Application\Command\RegisterManufacturer;
 use App\EquipmentRegister\Manufacturer\Application\Command\RenameManufacturer;
-use App\EquipmentRegister\Manufacturer\Domain\Policy\Activate\CanActivate;
-use App\EquipmentRegister\Manufacturer\Domain\Policy\Deactivate\CanDeactivate;
-use App\EquipmentRegister\Manufacturer\Domain\Policy\Register\CanRegister;
-use App\EquipmentRegister\Manufacturer\Domain\Policy\Rename\CanRename;
+use App\EquipmentRegister\Manufacturer\Domain\Policy\CanActivatePolicy;
+use App\EquipmentRegister\Manufacturer\Domain\Policy\CanDeactivatePolicy;
+use App\EquipmentRegister\Manufacturer\Domain\Policy\CanRegisterPolicy;
+use App\EquipmentRegister\Manufacturer\Domain\Policy\CanRenamePolicy;
 use App\EquipmentRegister\Manufacturer\Domain\ValueObject\ManufacturerId;
 use App\EquipmentRegister\Manufacturer\Domain\ValueObject\ManufacturerStatus;
 use App\Shared\Domain\Aggregate\AggregateRootWithId;
 use Database\Factories\ManufacturerFactory;
+use Ecotone\Messaging\Attribute\Parameter\Reference;
 use Ecotone\Modelling\Attribute\Aggregate;
 use Ecotone\Modelling\Attribute\CommandHandler;
 use Ecotone\Modelling\Attribute\IdentifierMethod;
@@ -41,15 +42,25 @@ final class Manufacturer extends Model implements AggregateRootWithId
     }
 
     /**
-     * Register new manufacturer in system
+     * Get manufacturer status
      *
-     * @param RegisterManufacturer $input
-     * @return Manufacturer
+     * @return ManufacturerStatus
+     */
+    public function status(): ManufacturerStatus
+    {
+        return ManufacturerStatus::from($this->status);
+    }
+
+    /**
+     * Register new manufacturer in system
      */
     #[CommandHandler(ManufacturerUseCase::REGISTER->value)]
-    #[CanRegister]
-    public static function register(RegisterManufacturer $input): static
-    {
+    public static function register(
+        RegisterManufacturer $input,
+        #[Reference()] CanRegisterPolicy $policy,
+    ): static {
+        $policy->assert();
+
         $new = new self();
         $new->id = $input->id;
         $new->name = $input->name;
@@ -59,38 +70,33 @@ final class Manufacturer extends Model implements AggregateRootWithId
 
     /**
      * Rename the manufacturer
-     * 
-     * @param RenameManufacturer $input
-     * @return void
      */
     #[CommandHandler(ManufacturerUseCase::RENAME->value)]
-    #[CanRename]
-    public function rename(RenameManufacturer $input): void
-    {
-        $this->name = $input->name;
+    public function rename(
+        RenameManufacturer $command,
+        #[Reference()] CanRenamePolicy $policy
+    ): void {
+        $policy->assert();
+        $this->name = $command->name;
     }
 
     /**
      * Deactivate the manufacturer
-     * 
-     * @return void
      */
     #[CommandHandler(ManufacturerUseCase::DEACTIVATE->value)]
-    #[CanDeactivate]
-    public function deactivate(): void
+    public function deactivate(#[Reference()] CanDeactivatePolicy $policy): void
     {
+        $policy->assert($this);
         $this->status = ManufacturerStatus::INACTIVE->value;
     }
 
     /**
      * Activate the manufacturer
-     * 
-     * @return void
      */
     #[CommandHandler(ManufacturerUseCase::ACTIVATE->value)]
-    #[CanActivate]
-    public function activate(): void
+    public function activate(#[Reference()] CanActivatePolicy $policy): void
     {
+        $policy->assert($this);
         $this->status = ManufacturerStatus::ACTIVE->value;
     }
 }

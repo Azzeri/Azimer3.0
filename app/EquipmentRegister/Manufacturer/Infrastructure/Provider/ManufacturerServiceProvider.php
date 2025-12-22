@@ -6,17 +6,16 @@ use App\EquipmentRegister\Manufacturer\Infrastructure\Repository\ManufacturerQue
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Service provider fro manufacturers module
+ * Service provider for manufacturers module
  */
 class ManufacturerServiceProvider extends ServiceProvider
 {
     /**
-     * Retgister services
+     * Register services
      * @return void
      */
     public function register(): void
     {
-        // Bind interfejsu do implementacji
         $this->app->singleton(
             ManufacturerQueryRepository::class,
             ManufacturerQueryModelEloquentRepository::class

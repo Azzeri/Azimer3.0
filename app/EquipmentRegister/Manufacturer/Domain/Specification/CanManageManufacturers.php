@@ -1,6 +1,8 @@
 <?php
 namespace App\EquipmentRegister\Manufacturer\Domain\Specification;
 
+use App\EquipmentRegister\Shared\Domain\ValueObject\EquipmentManager;
+
 /**
  * Specification checking if user can manage manufacturers
  */
@@ -9,11 +11,11 @@ class CanManageManufacturers
     /**
      * Check specification
      * 
-     * @param int $userId @todo - value object
+     * @param EquipmentManager $equipmentManager
      * @return bool
      */
-    public function isSatisfiedBy(int $userId): bool
+    public function isSatisfiedBy(EquipmentManager $equipmentManager): bool
     {
-        return true;
+        return $equipmentManager->canManageManufacturers();
     }
 }

@@ -58,6 +58,28 @@ it(
 );
 
 it(
+
+    'returns 422 status when the requested manufacturer is already active',
+    function () {
+        // Arrange
+        $user = User::factory()->create();
+        $manufacturer = Manufacturer::factory()->active()->create();
+
+        // Act
+        $response = $this->actingAs($user)
+            ->patchJson('/api/manufacturers/' . $manufacturer->id . '/activate');
+
+        // Assert
+        $response->assertUnprocessable()
+            ->assertExactJson(
+                $this::standardApiExceptionResponseJson(
+                    "Manufacturer is already active."
+                )
+            );
+    }
+);
+
+it(
     'activates an existing manufacturer when user is authorized',
     function () {
         // Arrange

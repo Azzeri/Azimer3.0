@@ -1,6 +1,7 @@
 <?php
 
 use App\Shared\Domain\Exception\AuthorizationException;
+use App\Shared\Domain\Exception\BusinessRuleException;
 use App\Shared\Domain\Exception\InvalidDataException;
 use App\Shared\Infrastructure\Laravel\Exception\ApiErrorHelper;
 use Illuminate\Auth\AuthenticationException;
@@ -54,7 +55,7 @@ return Application::configure(basePath: dirname(__DIR__))
             ApiErrorHelper::apiError($e, Response::HTTP_FORBIDDEN)
         );
         $exceptions->render(
-            fn(InvalidDataException $e) =>
+            fn(InvalidDataException|BusinessRuleException $e) =>
             ApiErrorHelper::apiError($e, Response::HTTP_UNPROCESSABLE_ENTITY)
         );
     })->create();
