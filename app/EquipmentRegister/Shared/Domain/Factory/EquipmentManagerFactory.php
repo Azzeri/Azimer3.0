@@ -11,5 +11,5 @@ interface EquipmentManagerFactory
     /**
      * @return void
      */
-    public static function create(): EquipmentManager;
+    public function create(): EquipmentManager;
 }

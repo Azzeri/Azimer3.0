@@ -1,9 +1,9 @@
 <?php
-namespace App\Security\Presentation;
+namespace App\Security\User\Presentation;
 
+use App\Security\User\Domain\User;
 use App\Shared\Presentation\Controller\Controller;
 use Illuminate\Http\Request;
-use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Validator;

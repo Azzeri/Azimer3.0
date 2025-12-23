@@ -1,17 +1,11 @@
 <?php
 namespace Tests\Feature\EquipmentRegister\Manufacturer\Presentation;
 
+use App\EquipmentRegister\Manufacturer\Domain\Resource\ManufacturerResource;
 use App\EquipmentRegister\Manufacturer\Domain\ValueObject\ManufacturerStatus;
-use App\Models\User;
+use App\Security\User\Domain\User;
 use Str;
-
-it(
-    'returns 403 response when user is unauthorized',
-    function () {
-        // Arrange && Act && Assert
-        $this->markTestSkipped('To be implemented later...');
-    }
-);
+use Tests\Samples\UserSamples;
 
 it(
     'returns 401 response when user is unauthenticated',
@@ -26,10 +20,33 @@ it(
 );
 
 it(
-    'returns 422 status when the requested name is invalid',
+    'returns 403 response when user is unauthorized',
     function () {
         // Arrange
         $user = User::factory()->create();
+        $body = [
+            'name' => 'random name'
+        ];
+
+        // Act
+        $response = $this->actingAs($user)
+            ->postJson('/api/manufacturers/', $body);
+
+        // Assert
+        $response->assertForbidden()
+            ->assertExactJson(
+                $this::standardApiExceptionResponseJson(
+                    "User not authorized to register manufacturers."
+                )
+            );
+    }
+);
+
+it(
+    'returns 422 status when the requested name is invalid',
+    function () {
+        // Arrange
+        $user = UserSamples::getUserWithResources([ManufacturerResource::MANAGE->value]);
         $body = [
             'name' => Str::random(350) // too long name
         ];
@@ -50,7 +67,7 @@ it(
     'returns 422 status when the requested name is not a string',
     function () {
         // Arrange
-        $user = User::factory()->create();
+        $user = UserSamples::getUserWithResources([ManufacturerResource::MANAGE->value]);
         $body = [
             'name' => 1234
         ];
@@ -71,7 +88,7 @@ it(
     'registers a new manufacturer when user is authorized',
     function () {
         // Arrange
-        $user = User::factory()->create();
+        $user = UserSamples::getUserWithResources([ManufacturerResource::MANAGE->value]);
         $body = [
             'name' => 'new test manufacturer'
         ];

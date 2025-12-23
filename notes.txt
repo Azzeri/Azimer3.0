@@ -1,0 +1,13 @@
+TODO
+- API authentication i user do policji
+- Obsługa błędów
+- Testy integracyjne
+
+- Kontekst userów - dodatkowe testy na uprawnienia w manufacturers
+
+- Kontekst jednostek
+- kontener dockera
+- quality tools i sprawdzajka (makefile, pipeline GIT albo jeszcze cos innego), struktura DDD pestem
+- paginacja/filtry/kolumnypaginacja/filtry/kolumny
+- Swagger (Scramble)
+- readme

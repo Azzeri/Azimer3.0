@@ -4,6 +4,7 @@ namespace App\Shared\Infrastructure\Laravel\Provider;
 
 use App\EquipmentRegister\Manufacturer\Infrastructure\Provider\ManufacturerServiceProvider;
 use App\EquipmentRegister\Shared\Infrastructure\Provider\EquipmentRegisterServiceProvider;
+use App\Security\User\Infrastructure\Provider\UserServiceProvider;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -19,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->register(ManufacturerServiceProvider::class);
         $this->app->register(EquipmentRegisterServiceProvider::class);
+        $this->app->register(UserServiceProvider::class);
     }
 
     /**
